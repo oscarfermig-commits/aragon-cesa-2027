@@ -1,0 +1,20 @@
+
+[
+  {"equipo":"Infantil masculino","fecha":"2027-01-03T15:45:00+01:00","rival":"Comunidad Valenciana","pabellon":"El Molí - Pista 2","localidad":"Lloret de Mar"},
+  {"equipo":"Infantil masculino","fecha":"2027-01-04T11:15:00+01:00","rival":"Navarra","pabellon":"El Molí - Pista 2","localidad":"Lloret de Mar"},
+  {"equipo":"Infantil masculino","fecha":"2027-01-05T15:45:00+01:00","rival":"Andalucía","pabellon":"El Molí - Pista 1","localidad":"Lloret de Mar"},
+  {"equipo":"Infantil femenino","fecha":"2027-01-03T19:15:00+01:00","rival":"Euskadi","pabellon":"Pista verde 2","localidad":"Blanes"},
+  {"equipo":"Infantil femenino","fecha":"2027-01-04T17:30:00+01:00","rival":"Extremadura","pabellon":"Pista verde 4","localidad":"Blanes"},
+  {"equipo":"Cadete masculino","fecha":"2027-01-03T17:30:00+01:00","rival":"Castilla y León","pabellon":"Pista azul","localidad":"Blanes"},
+  {"equipo":"Cadete masculino","fecha":"2027-01-04T15:45:00+01:00","rival":"Galicia","pabellon":"El Molí - Pista 2","localidad":"Lloret de Mar"},
+  {"equipo":"Cadete masculino","fecha":"2027-01-05T17:30:00+01:00","rival":"Madrid","pabellon":"El Molí - Pista 1","localidad":"Lloret de Mar"},
+  {"equipo":"Cadete femenino","fecha":"2027-01-03T11:15:00+01:00","rival":"Castilla-La Mancha","pabellon":"Pista roja","localidad":"Blanes"},
+  {"equipo":"Cadete femenino","fecha":"2027-01-04T11:15:00+01:00","rival":"Cataluña","pabellon":"Pista azul","localidad":"Blanes"},
+  {"equipo":"Cadete femenino","fecha":"2027-01-05T11:15:00+01:00","rival":"Madrid","pabellon":"El Molí - Pista 2","localidad":"Lloret de Mar"},
+  {"equipo":"Juvenil masculino","fecha":"2027-01-03T17:30:00+01:00","rival":"Navarra","pabellon":"Pabellón de Calella","localidad":"Calella"},
+  {"equipo":"Juvenil masculino","fecha":"2027-01-04T19:15:00+01:00","rival":"Comunidad Valenciana","pabellon":"Pista roja","localidad":"Blanes"},
+  {"equipo":"Juvenil masculino","fecha":"2027-01-05T19:15:00+01:00","rival":"Galicia","pabellon":"Pista roja","localidad":"Blanes"},
+  {"equipo":"Juvenil femenino","fecha":"2027-01-03T13:00:00+01:00","rival":"Andalucía","pabellon":"Pista roja","localidad":"Blanes"},
+  {"equipo":"Juvenil femenino","fecha":"2027-01-04T13:00:00+01:00","rival":"La Rioja","pabellon":"Pista verde 3","localidad":"Blanes"},
+  {"equipo":"Juvenil femenino","fecha":"2027-01-05T09:30:00+01:00","rival":"Extremadura","pabellon":"Pista verde 3","localidad":"Blanes"}
+]
