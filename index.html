@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a6192e">
+<title>Aragón CESA 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f3f5;color:#222}
+header{background:#a6192e;color:white;text-align:center;padding:25px 12px;border-bottom:6px solid #ffcc00}
+h1{margin:10px 0;font-size:26px}
+main{max-width:600px;margin:auto;padding:16px}
+h2{font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:12px;padding:20px 8px;font-size:16px;font-weight:bold;background:white;color:#a6192e;box-shadow:0 2px 6px #0002;cursor:pointer}
+button.active{background:#a6192e;color:white}
+.card{background:white;border-radius:15px;padding:20px;margin-top:22px;box-shadow:0 2px 8px #0002}
+.rival{font-size:24px;font-weight:bold;text-align:center;padding:18px 0}
+.info{padding:14px 0;border-bottom:1px solid #eee}
+.info small{display:block;color:#777;margin-bottom:6px}
+.info strong{font-size:20px}
+a.map{display:block;background:#a6192e;color:white;text-decoration:none;text-align:center;padding:16px;border-radius:10px;margin-top:18px}
+footer{text-align:center;color:#777;font-size:12px;padding:24px}
+.flag{width:75px;height:45px;margin:auto;border-radius:4px;background:repeating-linear-gradient(to bottom,#ffcc00 0px,#ffcc00 5px,#d71920 5px,#d71920 10px,#ffcc00 10px)}
+</style>
+</head>
+<body>
+<header>
+<div class="flag"></div>
+<h1>ARAGÓN CESA 2027</h1>
+<div>Balonmano · Cataluña</div>
+<p>3 - 8 de enero de 2027</p>
+</header>
+<main>
+<h2>Elige tu selección</h2>
+<div id="teams"></div>
+<div class="card" id="match"></div>
+</main>
+<footer>
+Aplicación independiente de consulta<br>
+CESA 2027 · Aragón
+</footer>
+<script>
+const equipos=[
+"Infantil masculino",
+"Infantil femenino",
+"Cadete masculino",
+"Cadete femenino",
+"Juvenil masculino",
+"Juvenil femenino"
+];
+
+let partidos=[];
+let seleccionado=equipos[0];
+
+function menu(){
+document.getElementById("teams").innerHTML=
+["Infantil","Cadete","Juvenil"].map(c=>
+`<h2>${c}</h2><div class="grid">
+${["masculino","femenino"].map(s=>
+`<button class="${seleccionado===c+" "+s?"active":""}" onclick="elegir('${c} ${s}')">${s==="masculino"?"♂ Masculino":"♀ Femenino"}</button>`).join("")}
+</div>`).join("");
+}
+
+function elegir(equipo){
+seleccionado=equipo;
+menu();
+mostrar();
+}
+
+function mostrar(){
+const lista=partidos.filter(p=>p.equipo===seleccionado)
+.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+const p=lista.find(p=>new Date(p.fecha)>=new Date());
+const caja=document.getElementById("match");
+if(!p){
+caja.innerHTML=`<h2>${seleccionado}</h2>
+<p>${lista.length?"No hay más partidos programados.":"Calendario pendiente de incorporar."}</p>`;
+return;
+}
+const fecha=new Date(p.fecha);
+caja.innerHTML=`
+<small>PRÓXIMO PARTIDO</small>
+<h2>${seleccionado}</h2>
+<div class="rival">Aragón - ${p.rival}</div>
+<div class="info"><small>📅 Fecha</small><strong>${fecha.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Madrid"})}</strong></div>
+<div class="info"><small>🕒 Hora</small><strong>${fecha.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"})}</strong></div>
+<div class="info"><small>📍 Pabellón</small><strong>${p.pabellon}</strong></div>
+<div class="info"><small>Localidad</small><strong>${p.localidad}</strong></div>
+<a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.pabellon+" "+p.localidad)}">Cómo llegar</a>`;
+}
+
+menu();
+mostrar();
+
+fetch("partidos.json",{cache:"no-store"})
+.then(r=>{if(!r.ok)throw Error();return r.json()})
+.then(datos=>{partidos=datos;mostrar()})
+.catch(()=>{});
+setInterval(mostrar,30000);
+</script>
+</body>
+</html>
