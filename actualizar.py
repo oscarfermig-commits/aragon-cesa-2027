@@ -1,122 +1,39 @@
-
 import requests
 import json
-import unicodedata
+import hashlib
 from bs4 import BeautifulSoup
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 
-BASE = Path(__file__).resolve().parent
-
-URL_PRUEBA = (
-    "https://resultadosbalonmano.isquad.es/"
-    "competicion_movil.php?id=1034302&seleccion=1"
-)
-
-def normalizar(texto):
-    return "".join(
-        c for c in unicodedata.normalize("NFD", texto)
-        if unicodedata.category(c) != "Mn"
-    ).upper()
+FUENTES = [
+    "https://cesabalonmano.com/",
+    "https://cesabalonmano.com/grupos/",
+    "https://www.rfebm.com/el-cesa-2027-de-balonmano-ya-conoce-su-hoja-de-ruta/",
+]
 
 def consultar(url):
-    print("Consultando fuente oficial:", url)
-
-    session = requests.Session()
-    session.mount("https://", HTTPAdapter(max_retries=Retry(total=2, connect=2, read=2, backoff_factor=2, status_forcelist=[429, 502, 503, 504])))
-    respuesta = session.get(
-        url,
-        headers={
-            "User-Agent": "Mozilla/5.0"
-        },
-        timeout=(20, 45)
-    )
-
-    respuesta.raise_for_status()
-
-    soup = BeautifulSoup(
-        respuesta.content,
-        "html.parser"
-    )
-
-    tablas = []
-
-    for tabla in soup.find_all("table"):
-        filas = []
-
-        for fila in tabla.find_all("tr"):
-            celdas = [
-                celda.get_text(" ", strip=True)
-                for celda in fila.find_all(["th", "td"])
-            ]
-
-            if celdas:
-                filas.append(celdas)
-
-        if filas:
-            tablas.append(filas)
-
-    return tablas
-
-def main():
-    tablas = consultar(URL_PRUEBA)
-
-    print("Tablas encontradas:", len(tablas))
-
-    if not tablas:
-        raise RuntimeError(
-            "No se encontraron tablas en la fuente"
-        )
-
-    coincidencias = []
-
-    for numero, tabla in enumerate(tablas, 1):
-        for fila in tabla:
-            texto = normalizar(" ".join(fila))
-
-            if "ARAGON" in texto:
-                coincidencias.append({
-                    "tabla": numero,
-                    "datos": fila
-                })
-                print(fila)
-
-    informe = {
-        "modo": "PRUEBA HISTORICA 2026",
-        "fuente": URL_PRUEBA,
-        "consulta": datetime.now().astimezone().isoformat(),
-        "tablas_encontradas": len(tablas),
-        "coincidencias_aragon": coincidencias,
-        "tablas": tablas
-    }
-
-    destino = BASE / "prueba_isquad.json"
-
-    destino.write_text(
-        json.dumps(
-            informe,
-            ensure_ascii=False,
-            indent=2
-        ),
-        encoding="utf-8"
-    )
-
-    print("Informe generado:", destino.name)
-
-    if not coincidencias:
-        raise RuntimeError(
-            "No se encontraron filas de Aragon"
-        )
-
-    print("PRUEBA COMPLETADA")
+    informe = {"fuente": url}
+    try:
+        r = requests.get(url, timeout=(10, 25), headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        soup = BeautifulSoup(r.content, "html.parser")
+        texto = soup.get_text(" ", strip=True)
+        informe.update({"http": r.status_code, "url_final": r.url,
+            "menciona_2027": "2027" in texto,
+            "tablas": [[tr.get_text(" ", strip=True) for tr in t.find_all("tr")] for t in soup.find_all("table")],
+            "enlaces": [{"texto": a.get_text(" ", strip=True), "href": a.get("href")} for a in soup.find_all("a", href=True)],
+            "imagenes": [{"src": i.get("src"), "alt": i.get("alt")} for i in soup.find_all("img")],
+            "sha256": hashlib.sha256(r.content).hexdigest(),
+            "texto": texto[:30000]})
+    except requests.RequestException as e:
+        informe["error"] = str(e)
+    print(url, informe.get("http", informe.get("error")))
+    return informe
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as error:
-        destino = BASE / "prueba_isquad.json"
-        if not destino.exists():
-            destino.write_text(json.dumps({"modo": "PRUEBA HISTORICA 2026", "fuente": URL_PRUEBA, "consulta": datetime.now().astimezone().isoformat(), "error": str(error)}, ensure_ascii=False, indent=2), encoding="utf-8")
-        raise
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        resultados = list(pool.map(consultar, FUENTES))
+    Path("prueba_isquad.json").write_text(json.dumps({"modo": "DIAGNOSTICO FUENTES 2027", "consulta": datetime.now(timezone.utc).isoformat(), "fuentes": resultados}, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not any(r.get("http") == 200 and r.get("menciona_2027") for r in resultados):
+        raise SystemExit("Ninguna fuente accesible con referencia a 2027")
