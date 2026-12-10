@@ -1,59 +1,97 @@
 
 <!DOCTYPE html>
 <html lang="es">
-<head> 
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error(error));
-  });
-}
-</script>
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#a6192e">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>Aragón CESA 2027</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f3f5;color:#222}
-header{background:#a6192e;color:white;text-align:center;padding:25px 12px;border-bottom:6px solid #ffcc00}
-h1{margin:10px 0;font-size:26px}
-main{max-width:600px;margin:auto;padding:16px}
-h2{font-size:18px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{border:0;border-radius:12px;padding:20px 8px;font-size:16px;font-weight:bold;background:white;color:#a6192e;box-shadow:0 2px 6px #0002;cursor:pointer}
+header{background:#a6192e;color:white;text-align:center;padding:20px 12px;border-bottom:5px solid #ffcc00}
+header img{width:85px;height:85px;border-radius:18px}
+h1{font-size:25px;margin:12px 0}
+header p{margin:8px}
+main{max-width:650px;margin:auto;padding:16px}
+h2{font-size:19px}
+h3{font-size:16px;margin:16px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:17px 8px;font-size:16px;font-weight:bold;background:white;color:#a6192e;box-shadow:0 2px 6px #0002;cursor:pointer}
 button.active{background:#a6192e;color:white}
-.card{background:white;border-radius:15px;padding:20px;margin-top:22px;box-shadow:0 2px 8px #0002}
-.rival{font-size:24px;font-weight:bold;text-align:center;padding:18px 0}
-.info{padding:14px 0;border-bottom:1px solid #eee}
-.info small{display:block;color:#777;margin-bottom:6px}
-.info strong{font-size:20px}
-a.map{display:block;background:#a6192e;color:white;text-decoration:none;text-align:center;padding:16px;border-radius:10px;margin-top:18px}
-footer{text-align:center;color:#777;font-size:12px;padding:24px}
-.flag{width:75px;height:45px;margin:auto;border-radius:4px;background:repeating-linear-gradient(to bottom,#ffcc00 0px,#ffcc00 5px,#d71920 5px,#d71920 10px,#ffcc00 10px)}
+.card{background:white;border-radius:16px;padding:18px;margin-top:20px;box-shadow:0 2px 8px #0002}
+.tag{color:#a6192e;font-size:12px;font-weight:bold;letter-spacing:1px}
+.rival{font-size:24px;font-weight:bold;text-align:center;padding:16px 0}
+.info{padding:12px 0;border-bottom:1px solid #eee}
+.info small{display:block;color:#777;margin-bottom:5px}
+.info strong{font-size:19px}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.countdown div{background:#f5f5f5;border-radius:10px;text-align:center;padding:12px 3px}
+.countdown strong{display:block;color:#a6192e;font-size:25px}
+.countdown small{font-size:11px;color:#666}
+a.map,a.share{display:block;color:white;text-decoration:none;text-align:center;padding:15px;border-radius:10px;margin-top:15px;font-weight:bold}
+a.map{background:#a6192e}
+a.share{background:#128c7e}
+.game{padding:15px 0;border-bottom:1px solid #ddd}
+.game:last-child{border-bottom:0}
+.game strong{display:block;margin:7px 0;font-size:18px}
+.game small{color:#666;line-height:1.6}
+.game a{display:inline-block;color:#a6192e;margin-top:8px}
+.past{opacity:.6}
+.next{border-left:4px solid #a6192e;padding-left:12px}
+footer{text-align:center;color:#777;font-size:12px;padding:25px}
+#status{font-size:12px;color:#666;text-align:center;margin:15px 0}
+.notice{font-size:12px;color:#765500;background:#fff5d6;padding:12px;border-radius:8px;margin-top:15px}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="flag"></div>
+<img src="./icon-192.png" alt="Aragón CESA">
 <h1>ARAGÓN CESA 2027</h1>
-<div>Balonmano · Cataluña</div>
+<p>Balonmano · Cataluña</p>
 <p>3 - 8 de enero de 2027</p>
 </header>
+
 <main>
+
 <h2>Elige tu selección</h2>
 <div id="teams"></div>
+
 <div class="card" id="match"></div>
+
+<div class="card">
+<h2>📅 Calendario completo</h2>
+<div id="calendar"></div>
+</div>
+
+<div id="status">Cargando calendario...</div>
+
+<div class="notice">
+Calendario provisional pendiente de verificación.
+Los cruces de la segunda fase se incorporarán
+cuando estén confirmados.
+</div>
+
+<a class="share" id="share"
+target="_blank" rel="noopener">
+Compartir por WhatsApp
+</a>
+
 </main>
+
 <footer>
-Aplicación independiente de consulta<br>
-CESA 2027 · Aragón
+Aragón CESA 2027 · Versión 2.0<br>
+Aplicación independiente de consulta
 </footer>
+
 <script>
+
 const equipos=[
 "Infantil masculino",
 "Infantil femenino",
@@ -65,52 +103,254 @@ const equipos=[
 
 let partidos=[];
 let seleccionado=equipos[0];
+let proximo=null;
+let cargado=false;
+
+try{
+const guardado=localStorage.getItem("equipo");
+if(equipos.includes(guardado)){
+seleccionado=guardado;
+}
+}catch(e){}
 
 function menu(){
 document.getElementById("teams").innerHTML=
 ["Infantil","Cadete","Juvenil"].map(c=>
-`<h2>${c}</h2><div class="grid">
+`<h3>${c}</h3>
+<div class="grid">
 ${["masculino","femenino"].map(s=>
-`<button class="${seleccionado===c+" "+s?"active":""}" onclick="elegir('${c} ${s}')">${s==="masculino"?"♂ Masculino":"♀ Femenino"}</button>`).join("")}
+`<button
+class="${seleccionado===c+" "+s?"active":""}"
+onclick="elegir('${c} ${s}')">
+${s==="masculino"?"♂ Masculino":"♀ Femenino"}
+</button>`).join("")}
 </div>`).join("");
 }
 
 function elegir(equipo){
 seleccionado=equipo;
+try{
+localStorage.setItem("equipo",equipo);
+}catch(e){}
 menu();
 mostrar();
+}
+
+function dia(fecha){
+return new Date(fecha).toLocaleDateString(
+"es-ES",{
+weekday:"long",
+day:"numeric",
+month:"long",
+timeZone:"Europe/Madrid"
+});
+}
+
+function hora(fecha){
+return new Date(fecha).toLocaleTimeString(
+"es-ES",{
+hour:"2-digit",
+minute:"2-digit",
+timeZone:"Europe/Madrid"
+});
+}
+
+function seguro(valor){
+const el=document.createElement("span");
+el.textContent=String(valor??"");
+return el.innerHTML;
+}
+
+function mapa(p){
+return "https://www.google.com/maps/search/?api=1&query="+
+encodeURIComponent(p.pabellon+" "+p.localidad);
 }
 
 function mostrar(){
-const lista=partidos.filter(p=>p.equipo===seleccionado)
-.sort((a,b)=>a.fecha.localeCompare(b.fecha));
-const p=lista.find(p=>new Date(p.fecha)>=new Date());
+
+const lista=partidos
+.filter(p=>p.equipo===seleccionado)
+.sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
+
+proximo=lista.find(p=>
+new Date(p.fecha)>new Date()
+)||null;
+
+const p=proximo;
 const caja=document.getElementById("match");
-if(!p){
-caja.innerHTML=`<h2>${seleccionado}</h2>
-<p>${lista.length?"No hay más partidos programados.":"Calendario pendiente de incorporar."}</p>`;
+
+if(p){
+
+caja.innerHTML=`
+<div class="tag">PRÓXIMO PARTIDO</div>
+<h2>${seleccionado}</h2>
+
+<div class="rival">
+Aragón - ${seguro(p.rival)}
+</div>
+
+<div class="countdown">
+<div><strong id="dd">--</strong><small>DÍAS</small></div>
+<div><strong id="hh">--</strong><small>HORAS</small></div>
+<div><strong id="mm">--</strong><small>MIN</small></div>
+<div><strong id="ss">--</strong><small>SEG</small></div>
+</div>
+
+<div class="info">
+<small>📅 Fecha</small>
+<strong>${dia(p.fecha)}</strong>
+</div>
+
+<div class="info">
+<small>🕒 Hora</small>
+<strong>${hora(p.fecha)}</strong>
+</div>
+
+<div class="info">
+<small>📍 Pabellón</small>
+<strong>${seguro(p.pabellon)}</strong>
+</div>
+
+<div class="info">
+<small>Localidad</small>
+<strong>${seguro(p.localidad)}</strong>
+</div>
+
+<a class="map" href="${mapa(p)}"
+target="_blank" rel="noopener">
+📍 Cómo llegar
+</a>`;
+
+}else{
+
+caja.innerHTML=`
+<h2>${seleccionado}</h2>
+<p>${!cargado?
+"Consultando calendario...":
+lista.length?
+"No hay más partidos programados.":
+"Calendario pendiente de incorporar."}</p>`;
+
+}
+
+document.getElementById("calendar").innerHTML=
+lista.length?lista.map(g=>`
+
+<div class="game ${g===p?"next":
+new Date(g.fecha)<=new Date()?"past":""}">
+
+<small>${dia(g.fecha)} · ${hora(g.fecha)}</small>
+
+<strong>Aragón - ${seguro(g.rival)}</strong>
+
+<small>
+📍 ${seguro(g.pabellon)}<br>
+${seguro(g.localidad)}
+</small><br>
+
+<a href="${mapa(g)}" target="_blank" rel="noopener">
+Cómo llegar
+</a>
+
+</div>`).join(""):
+"<p>No hay partidos disponibles.</p>";
+
+cuenta();
+
+}
+
+function cuenta(){
+
+if(!proximo)return;
+
+let segundos=Math.floor(
+(new Date(proximo.fecha)-new Date())/1000
+);
+
+if(segundos<=0){
+mostrar();
 return;
 }
-const fecha=new Date(p.fecha);
-caja.innerHTML=`
-<small>PRÓXIMO PARTIDO</small>
-<h2>${seleccionado}</h2>
-<div class="rival">Aragón - ${p.rival}</div>
-<div class="info"><small>📅 Fecha</small><strong>${fecha.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Madrid"})}</strong></div>
-<div class="info"><small>🕒 Hora</small><strong>${fecha.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"})}</strong></div>
-<div class="info"><small>📍 Pabellón</small><strong>${p.pabellon}</strong></div>
-<div class="info"><small>Localidad</small><strong>${p.localidad}</strong></div>
-<a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.pabellon+" "+p.localidad)}">Cómo llegar</a>`;
+
+const valores=[
+Math.floor(segundos/86400),
+Math.floor(segundos%86400/3600),
+Math.floor(segundos%3600/60),
+segundos%60
+];
+
+["dd","hh","mm","ss"].forEach((id,i)=>{
+const el=document.getElementById(id);
+if(el)el.textContent=String(valores[i]).padStart(2,"0");
+});
+
 }
+
+async function cargar(){
+
+const status=document.getElementById("status");
+
+try{
+
+const respuesta=await fetch("./partidos.json",{
+cache:"no-store"
+});
+
+if(!respuesta.ok)throw Error();
+
+const datos=await respuesta.json();
+
+if(!Array.isArray(datos))throw Error();
+
+partidos=datos;
+cargado=true;
+mostrar();
+
+status.textContent=navigator.onLine?
+"Calendario cargado · "+new Date().toLocaleTimeString("es-ES"):
+"Sin conexión · Consultando datos guardados";
+
+}catch(e){
+
+status.textContent=
+"No se ha podido actualizar el calendario.";
+
+}
+
+}
+
+document.getElementById("share").href=
+"https://wa.me/?text="+encodeURIComponent(
+"🏐 Aragón CESA 2027\n"+
+"Consulta los horarios y pabellones de las seis selecciones aragonesas.\n"+
+"https://oscarfermig-commits.github.io/aragon-cesa-2027/"
+);
 
 menu();
 mostrar();
+cargar();
 
-fetch("partidos.json",{cache:"no-store"})
-.then(r=>{if(!r.ok)throw Error();return r.json()})
-.then(datos=>{partidos=datos;mostrar()})
-.catch(()=>{});
-setInterval(mostrar,30000);
+setInterval(cuenta,1000);
+setInterval(cargar,60000);
+
+window.addEventListener("online",cargar);
+
+window.addEventListener("offline",()=>{
+document.getElementById("status").textContent=
+"Sin conexión · Los horarios pueden estar desactualizados";
+});
+
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden)cargar();
+});
+
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./service-worker.js")
+.catch(error=>console.error(error));
+});
+}
+
 </script>
 </body>
 </html>
