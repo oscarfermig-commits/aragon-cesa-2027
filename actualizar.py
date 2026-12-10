@@ -3,6 +3,8 @@ import requests
 import json
 import unicodedata
 from bs4 import BeautifulSoup
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from datetime import datetime
 from pathlib import Path
 
@@ -22,12 +24,14 @@ def normalizar(texto):
 def consultar(url):
     print("Consultando fuente oficial:", url)
 
-    respuesta = requests.get(
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=Retry(total=2, connect=2, read=2, backoff_factor=2, status_forcelist=[429, 502, 503, 504])))
+    respuesta = session.get(
         url,
         headers={
             "User-Agent": "Mozilla/5.0"
         },
-        timeout=30
+        timeout=(20, 45)
     )
 
     respuesta.raise_for_status()
@@ -109,4 +113,10 @@ def main():
     print("PRUEBA COMPLETADA")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        destino = BASE / "prueba_isquad.json"
+        if not destino.exists():
+            destino.write_text(json.dumps({"modo": "PRUEBA HISTORICA 2026", "fuente": URL_PRUEBA, "consulta": datetime.now().astimezone().isoformat(), "error": str(error)}, ensure_ascii=False, indent=2), encoding="utf-8")
+        raise
