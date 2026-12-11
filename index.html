@@ -56,6 +56,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabpanel[hidden]{display:none}
 #panel-resultados select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;background:white;color:#222}.marcador{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:10px 0;font-size:14px}.marcador span:last-child{text-align:right}.marcador b{background:#eee;padding:8px;border-radius:7px;white-space:nowrap}.clasificacion{width:100%;border-collapse:collapse;font-size:12px}.clasificacion td,.clasificacion th{padding:8px 3px;border-bottom:1px solid #ddd;text-align:center}.clasificacion td:nth-child(2){text-align:left}.clasificacion .aragon{color:#a6192e;font-weight:bold}.tabbar button{font-size:11px}
+ .res-switch{display:flex;gap:6px;margin:12px 0}.res-switch button{flex:1;font-size:13px;padding:12px 4px}.bracket{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px 0 15px}.bracket-col{flex:0 0 205px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}.bracket-col h3{margin:0;background:#eee;padding:10px;border-radius:8px}.bracket-game{border:1px solid #ddd;border-left:4px solid #aaa;border-radius:8px;padding:10px;background:white;font-size:13px}.bracket-game.aragon{border-left-color:#a6192e;background:#fff2f3}.bracket-game small{display:block;color:#666;margin:5px 0}.bracket-game a{color:#a6192e}.bracket-game strong{display:block;margin:5px 0}
 </style>
 </head>
 
@@ -81,7 +82,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 <div id="calendar"></div>
 </div>
 
-</section><section class="tabpanel" id="panel-resultados" role="tabpanel" aria-labelledby="tab-resultados" hidden><div class="card"><h2>Resultados y clasificaciones</h2><select id="resCat" aria-label="Categoría"></select><select id="resComp" aria-label="Competición"><option>Campeonato</option><option>Copa</option></select><select id="resGrupo" aria-label="Grupo"><option value="">Todos los grupos</option></select><p id="resEstado"></p><div id="resTabla"></div><h3>Partidos</h3><div id="resPartidos"></div></div></section><section class="tabpanel" id="panel-cesa" role="tabpanel" aria-labelledby="tab-cesa" hidden><div class="card" id="buscador">
+</section><section class="tabpanel" id="panel-resultados" role="tabpanel" aria-labelledby="tab-resultados" hidden><div class="card"><h2>Resultados y clasificaciones</h2><select id="resCat" aria-label="Categoría"></select><select id="resComp" aria-label="Competición"><option>Campeonato</option><option>Copa</option></select><div class="res-switch"><button id="modoGrupos" class="active" onclick="modoResultados(false)">Clasificaciones</button><button id="modoCruces" onclick="modoResultados(true)">Eliminatorias</button></div><div id="vistaGrupos"><select id="resGrupo" aria-label="Grupo"><option value="">Todos los grupos</option></select><p id="resEstado"></p><div id="resTabla"></div><h3>Partidos</h3><div id="resPartidos"></div></div><div id="vistaCruces" hidden><p>Desliza horizontalmente para consultar las fases. Calendario provisional; conexiones entre cruces pendientes de confirmación oficial.</p><div id="cuadroCruces"></div></div></div></section><section class="tabpanel" id="panel-cesa" role="tabpanel" aria-labelledby="tab-cesa" hidden><div class="card" id="buscador">
 <h2>Calendario general CESA</h2>
 <p>Consulta todos los encuentros y cruces previstos. No implica que Aragón dispute los cruces pendientes.</p>
 <select id="cat"><option value="">Todas las categorías</option></select>
@@ -106,7 +107,7 @@ Compartir por WhatsApp
 </main>
 
 <footer>
-Aragón CESA 2027 · Versión 3.3<br>
+Aragón CESA 2027 · Versión 3.4<br>
 Aplicación independiente de consulta
 </footer>
 
@@ -396,7 +397,22 @@ let resultados={actualizado:null,fuente:null,marcadores:{},grupos:[]};
 const resCat=document.getElementById("resCat"),resComp=document.getElementById("resComp"),resGrupo=document.getElementById("resGrupo");
 equipos.forEach(e=>resCat.add(new Option(e,e)));
 function marcador(g){const m=resultados.marcadores?.[g.id];return m&&Number.isInteger(m.local)&&Number.isInteger(m.visitante)&&m.local>=0&&m.visitante>=0?m:null}
+function modoResultados(cruces){
+ document.getElementById("vistaGrupos").hidden=cruces;
+ document.getElementById("vistaCruces").hidden=!cruces;
+ document.getElementById("modoGrupos").classList.toggle("active",!cruces);
+ document.getElementById("modoCruces").classList.toggle("active",cruces);
+ mostrarCruces();
+}
+function mostrarCruces(){
+ const lista=general.filter(g=>g.equipo===resCat.value&&g.competicion===resComp.value&&(g.cruce||g.pendiente||g.fecha.slice(0,10)>="2027-01-06"));
+ const fase=g=>{const s=normalizar(g.cruce||g.local);if(s.startsWith("CUARTOS"))return "Cuartos";if(s.startsWith("SEMIFINAL"))return "Semifinales";if(s==="FINAL")return "Final";if(/^\(/.test(s))return "Puestos";return "Otros cruces"};
+ const orden=["Cuartos","Semifinales","Final","Puestos","Otros cruces"];
+ const tarjeta=g=>{const m=marcador(g);const asignado=!g.pendiente;const aragon=asignado&&[g.local,g.visitante].some(t=>normalizar(t)==="ARAGON");return `<div class="bracket-game ${aragon?"aragon":""}"><strong>${seguro(g.cruce||(asignado?"Encuentro":g.local))}</strong>${asignado?`<div>${seguro(g.local)} ${m?m.local:"–"}</div><div>${seguro(g.visitante)} ${m?m.visitante:"–"}</div>`:`<div>Equipos por confirmar</div>${g.visitante?"<small>"+seguro(g.visitante)+"</small>":""}`}<small>${dia(g.fecha)} · ${hora(g.fecha)}</small><small>${seguro(g.pabellon)}</small><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.pabellon+" Cataluña")}">Cómo llegar</a></div>`};
+ document.getElementById("cuadroCruces").innerHTML=lista.length?`<div class="bracket">${orden.filter(f=>lista.some(g=>fase(g)===f)).map(f=>`<div class="bracket-col"><h3>${f}</h3>${lista.filter(g=>fase(g)===f).map(tarjeta).join("")}</div>`).join("")}</div>`:"<p>No hay cruces disponibles.</p>";
+}
 function mostrarResultados(){
+ mostrarCruces();
  const grupos=(resultados.grupos||[]).filter(g=>g.equipo===resCat.value&&g.competicion===resComp.value);
  const anterior=resGrupo.value;
  resGrupo.replaceChildren(new Option("Todos los grupos",""));
