@@ -1,11 +1,12 @@
 
-const CACHE = "aragon-cesa-v34";
+const CACHE = "aragon-cesa-v341";
 
 const ARCHIVOS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
+  "./icon-navidad.svg",
   "./icon-512.png",
   "./partidos.json",
   "./calendario-completo.json",
