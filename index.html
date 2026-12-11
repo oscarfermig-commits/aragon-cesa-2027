@@ -46,6 +46,7 @@ a.share{background:#128c7e}
 footer{text-align:center;color:#777;font-size:12px;padding:25px}
 #status{font-size:12px;color:#666;text-align:center;margin:15px 0}
 .notice{font-size:12px;color:#765500;background:#fff5d6;padding:12px;border-radius:8px;margin-top:15px}
+#buscador select,#buscador input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;background:white;color:#222}
 </style>
 </head>
 
@@ -70,12 +71,21 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 <div id="calendar"></div>
 </div>
 
+<div class="card" id="buscador">
+<h2>Calendario general CESA</h2>
+<p>Consulta todos los encuentros y cruces previstos. No implica que Aragón dispute los cruces pendientes.</p>
+<select id="cat"><option value="">Todas las categorías</option></select>
+<select id="comp"><option value="">Campeonato y Copa</option><option>Campeonato</option><option>Copa</option></select>
+<select id="fechaFiltro"><option value="">Todos los días</option></select>
+<input id="buscar" placeholder="Equipo, pabellón o cruce">
+<p id="totalGeneral"></p><div id="general"></div>
+<button id="mas" hidden>Mostrar más</button>
+</div>
 <div id="status">Cargando calendario...</div>
 
 <div class="notice">
 Calendario provisional pendiente de verificación.
-Los cruces de la segunda fase se incorporarán
-cuando estén confirmados.
+Los cruces previstos se muestran en el calendario general; los equipos se asignarán cuando estén confirmados. Fuente inicial: Excel CESA 2027, pendiente de verificación oficial.
 </div>
 
 <a class="share" id="share"
@@ -86,7 +96,7 @@ Compartir por WhatsApp
 </main>
 
 <footer>
-Aragón CESA 2027 · Versión 2.0<br>
+Aragón CESA 2027 · Versión 3.0<br>
 Aplicación independiente de consulta
 </footer>
 
@@ -326,9 +336,25 @@ document.getElementById("share").href=
 "https://oscarfermig-commits.github.io/aragon-cesa-2027/"
 );
 
+let general=[], limite=25;
+const cat=document.getElementById("cat"), comp=document.getElementById("comp"), filtro=document.getElementById("fechaFiltro"), buscar=document.getElementById("buscar"), mas=document.getElementById("mas");
+equipos.forEach(e=>cat.add(new Option(e,e)));
+for(let d=3;d<=8;d++)filtro.add(new Option(d+" de enero","2027-01-0"+d));
+const normalizar=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+function mostrarGeneral(){
+ const q=normalizar(buscar.value);
+ const lista=general.filter(g=>(!cat.value||g.equipo===cat.value)&&(!comp.value||g.competicion===comp.value)&&(!filtro.value||g.fecha.startsWith(filtro.value))&&normalizar([g.local,g.visitante,g.pabellon].join(" ")).includes(q));
+ document.getElementById("totalGeneral").textContent=lista.length+" encuentros";
+ document.getElementById("general").innerHTML=lista.slice(0,limite).map(g=>`<div class="game"><small>${dia(g.fecha)} · ${hora(g.fecha)} · ${seguro(g.equipo)} · ${seguro(g.competicion)}</small><strong>${seguro(g.local)}${g.visitante?" – "+seguro(g.visitante):""}</strong><small>${seguro(g.pabellon)}${g.pendiente?" · Cruce pendiente":""}</small><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.pabellon+" Cataluña")}">Cómo llegar</a></div>`).join("");
+ mas.hidden=lista.length<=limite;
+}
+[cat,comp,filtro,buscar].forEach(el=>el.addEventListener("input",()=>{limite=25;mostrarGeneral()}));
+mas.onclick=()=>{limite+=25;mostrarGeneral()};
+async function cargarGeneral(){try{const r=await fetch("./calendario-completo.json",{cache:"no-store"});if(!r.ok)throw Error();general=await r.json();general.sort((a,b)=>a.fecha.localeCompare(b.fecha));mostrarGeneral()}catch(e){document.getElementById("totalGeneral").textContent="Calendario general no disponible"}}
 menu();
 mostrar();
 cargar();
+cargarGeneral();
 
 setInterval(cuenta,1000);
 setInterval(cargar,60000);
