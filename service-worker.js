@@ -1,5 +1,5 @@
 
-const CACHE = "aragon-cesa-v33";
+const CACHE = "aragon-cesa-v34";
 
 const ARCHIVOS = [
   "./",
