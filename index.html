@@ -48,6 +48,13 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 .notice{font-size:12px;color:#765500;background:#fff5d6;padding:12px;border-radius:8px;margin-top:15px}
 #buscador select,#buscador input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;background:white;color:#222}
  .agenda-nav{display:flex;gap:5px;margin:12px 0}.agenda-nav button{flex:1;padding:10px 0}.agenda-row{display:flex;gap:6px;border-top:1px solid #ddd;padding:5px 0;min-height:40px}.agenda-time{width:43px;flex-shrink:0;font-size:12px;color:#666;padding-top:8px}.agenda-events{display:flex;flex:1;gap:5px;min-width:0}.agenda-event{flex:1;min-width:0;border-radius:8px;padding:8px;color:white;font-size:12px;overflow-wrap:anywhere}.agenda-event a{color:white;display:block;margin-top:5px}.agenda-event strong{display:block;font-size:14px;margin:5px 0}.agenda-event b{display:inline-block;background:white;color:#222;padding:3px;border-radius:4px;margin-top:5px}.agenda-event b.copa{background:#facc15}.agenda-legend{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px}.agenda-legend span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--color);border-radius:3px;margin-right:5px}
+
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:20;background:white;border-top:1px solid #ddd;box-shadow:0 -3px 12px #0001;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:6px}
+.tabbar button{flex:1;max-width:210px;box-shadow:none;padding:7px 3px;font-size:12px;color:#666;background:white;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar button[aria-selected="true"]{background:#a6192e;color:white}
+.tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabpanel[hidden]{display:none}
 </style>
 </head>
 
@@ -62,8 +69,8 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 
 <main>
 
-<div class="card" id="agenda"><h2>Agenda diaria de Aragón</h2><div class="agenda-nav" id="agendaDias"></div><div class="agenda-legend" id="agendaLeyenda"></div><h3 id="agendaTitulo"></h3><div id="agendaPartidos"></div></div>
-<h2>Elige tu selección</h2>
+<section class="tabpanel" id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda"><div class="card" id="agenda"><h2>Agenda diaria de Aragón</h2><div class="agenda-nav" id="agendaDias"></div><div class="agenda-legend" id="agendaLeyenda"></div><h3 id="agendaTitulo"></h3><div id="agendaPartidos"></div></div>
+</section><section class="tabpanel" id="panel-selecciones" role="tabpanel" aria-labelledby="tab-selecciones" hidden><h2>Elige tu selección</h2>
 <div id="teams"></div>
 
 <div class="card" id="match"></div>
@@ -73,7 +80,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 <div id="calendar"></div>
 </div>
 
-<div class="card" id="buscador">
+</section><section class="tabpanel" id="panel-cesa" role="tabpanel" aria-labelledby="tab-cesa" hidden><div class="card" id="buscador">
 <h2>Calendario general CESA</h2>
 <p>Consulta todos los encuentros y cruces previstos. No implica que Aragón dispute los cruces pendientes.</p>
 <select id="cat"><option value="">Todas las categorías</option></select>
@@ -83,7 +90,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 <p id="totalGeneral"></p><div id="general"></div>
 <button id="mas" hidden>Mostrar más</button>
 </div>
-<div id="status">Cargando calendario...</div>
+</section><div id="status">Cargando calendario...</div>
 
 <div class="notice">
 Calendario provisional pendiente de verificación.
@@ -98,11 +105,24 @@ Compartir por WhatsApp
 </main>
 
 <footer>
-Aragón CESA 2027 · Versión 3.1<br>
+Aragón CESA 2027 · Versión 3.2<br>
 Aplicación independiente de consulta
 </footer>
 
+<nav class="tabbar" role="tablist" aria-label="Navegación principal">
+<button id="tab-agenda" role="tab" aria-controls="panel-agenda" aria-selected="true" onclick="abrirPestana('agenda')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/></svg>Agenda</button>
+<button id="tab-selecciones" role="tab" aria-controls="panel-selecciones" aria-selected="false" onclick="abrirPestana('selecciones')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v3"/></svg>Selecciones</button>
+<button id="tab-cesa" role="tab" aria-controls="panel-cesa" aria-selected="false" onclick="abrirPestana('cesa')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0V3ZM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 3v5m-4 1h8"/></svg>CESA 2027</button>
+</nav>
 <script>
+function abrirPestana(nombre){
+ for(const id of ["agenda","selecciones","cesa"]){
+ document.getElementById("panel-"+id).hidden=id!==nombre;
+ document.getElementById("tab-"+id).setAttribute("aria-selected",String(id===nombre));
+ }
+ window.scrollTo(0,0);
+}
+
 
 const equipos=[
 "Infantil masculino",
