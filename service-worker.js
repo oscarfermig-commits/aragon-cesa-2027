@@ -1,5 +1,5 @@
 
-const CACHE = "aragon-cesa-v32";
+const CACHE = "aragon-cesa-v33";
 
 const ARCHIVOS = [
   "./",
@@ -8,7 +8,8 @@ const ARCHIVOS = [
   "./icon-192.png",
   "./icon-512.png",
   "./partidos.json",
-  "./calendario-completo.json"
+  "./calendario-completo.json",
+  "./resultados.json"
 ];
 
 self.addEventListener("install", event => {
