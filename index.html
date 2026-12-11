@@ -47,6 +47,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 #status{font-size:12px;color:#666;text-align:center;margin:15px 0}
 .notice{font-size:12px;color:#765500;background:#fff5d6;padding:12px;border-radius:8px;margin-top:15px}
 #buscador select,#buscador input{width:100%;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;background:white;color:#222}
+ .agenda-nav{display:flex;gap:5px;margin:12px 0}.agenda-nav button{flex:1;padding:10px 0}.agenda-row{display:flex;gap:6px;border-top:1px solid #ddd;padding:5px 0;min-height:40px}.agenda-time{width:43px;flex-shrink:0;font-size:12px;color:#666;padding-top:8px}.agenda-events{display:flex;flex:1;gap:5px;min-width:0}.agenda-event{flex:1;min-width:0;border-radius:8px;padding:8px;color:white;font-size:12px;overflow-wrap:anywhere}.agenda-event a{color:white;display:block;margin-top:5px}.agenda-event strong{display:block;font-size:14px;margin:5px 0}.agenda-event b{display:inline-block;background:white;color:#222;padding:3px;border-radius:4px;margin-top:5px}.agenda-event b.copa{background:#facc15}.agenda-legend{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px}.agenda-legend span:before{content:"";display:inline-block;width:10px;height:10px;background:var(--color);border-radius:3px;margin-right:5px}
 </style>
 </head>
 
@@ -61,6 +62,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 
 <main>
 
+<div class="card" id="agenda"><h2>Agenda diaria de Aragón</h2><div class="agenda-nav" id="agendaDias"></div><div class="agenda-legend" id="agendaLeyenda"></div><h3 id="agendaTitulo"></h3><div id="agendaPartidos"></div></div>
 <h2>Elige tu selección</h2>
 <div id="teams"></div>
 
@@ -96,7 +98,7 @@ Compartir por WhatsApp
 </main>
 
 <footer>
-Aragón CESA 2027 · Versión 3.0<br>
+Aragón CESA 2027 · Versión 3.1<br>
 Aplicación independiente de consulta
 </footer>
 
@@ -314,6 +316,7 @@ if(!Array.isArray(datos))throw Error();
 
 partidos=datos;
 cargado=true;
+mostrarAgenda();
 mostrar();
 
 status.textContent=navigator.onLine?
@@ -350,9 +353,27 @@ function mostrarGeneral(){
 }
 [cat,comp,filtro,buscar].forEach(el=>el.addEventListener("input",()=>{limite=25;mostrarGeneral()}));
 mas.onclick=()=>{limite+=25;mostrarGeneral()};
-async function cargarGeneral(){try{const r=await fetch("./calendario-completo.json",{cache:"no-store"});if(!r.ok)throw Error();general=await r.json();general.sort((a,b)=>a.fecha.localeCompare(b.fecha));mostrarGeneral()}catch(e){document.getElementById("totalGeneral").textContent="Calendario general no disponible"}}
+async function cargarGeneral(){try{const r=await fetch("./calendario-completo.json",{cache:"no-store"});if(!r.ok)throw Error();general=await r.json();general.sort((a,b)=>a.fecha.localeCompare(b.fecha));mostrarGeneral();mostrarAgenda()}catch(e){document.getElementById("totalGeneral").textContent="Calendario general no disponible"}}
+const agendaColores=["#2563eb","#db2777","#15803d","#9333ea","#c2410c","#0e7490"];
+let agendaDia=3;
+function mostrarAgenda(){
+ const dias=document.getElementById("agendaDias");
+ dias.innerHTML=Array.from({length:6},(_,i)=>`<button class="${agendaDia===i+3?"active":""}" onclick="elegirDia(${i+3})">${i+3}</button>`).join("");
+ document.getElementById("agendaLeyenda").innerHTML=equipos.map((e,i)=>`<span style="--color:${agendaColores[i]}">${e}</span>`).join("");
+ const fecha="2027-01-0"+agendaDia;
+ const lista=partidos.filter(p=>p.fecha.startsWith(fecha));
+ document.getElementById("agendaTitulo").textContent=dia(fecha+"T12:00:00+01:00")+" · "+lista.length+" partidos";
+ const horas=[...new Set(["09:30","11:15","13:00","15:45","17:30","19:15",...lista.map(p=>hora(p.fecha))])].sort();
+ document.getElementById("agendaPartidos").innerHTML=horas.map(h=>`<div class="agenda-row"><div class="agenda-time">${h}</div><div class="agenda-events">${lista.filter(p=>hora(p.fecha)===h).map(p=>{
+ const g=general.find(g=>g.equipo===p.equipo&&g.fecha===p.fecha&&[g.local,g.visitante].includes("ARAGON"));
+ const comp=p.competicion||g?.competicion||"Por confirmar";
+ return `<div class="agenda-event" style="background:${agendaColores[equipos.indexOf(p.equipo)]||"#555"}">${seguro(p.equipo)}<strong>Aragón – ${seguro(p.rival)}</strong>${seguro(p.localidad)} · ${seguro(p.pabellon)}<br><b class="${comp==="Copa"?"copa":""}">${seguro(comp)}</b><a href="${mapa(p)}" target="_blank" rel="noopener">Cómo llegar</a></div>`;
+ }).join("")}</div></div>`).join("")+(!lista.length?"<p>Sin partidos asignados todavía.</p>":"");
+}
+function elegirDia(d){agendaDia=d;mostrarAgenda()}
 menu();
 mostrar();
+mostrarAgenda();
 cargar();
 cargarGeneral();
 
